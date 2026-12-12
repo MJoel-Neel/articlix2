@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+@plugin 'daisyui' {
+  themes : dark --preferdark, light --default, forest, halloween;
+}
