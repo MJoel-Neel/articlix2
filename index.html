@@ -1,13 +1,25 @@
 <!doctype html>
-<html lang="en" data-theme="forest">
+<html lang="fr" data-theme="articlix">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>d-couverte-de-react-query</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <title>Articlix — Gestion d'articles</title>
+    <meta name="description" content="Articlix : application de gestion et de suivi d'articles (liste, recherche, filtres, édition)." />
+    <meta name="theme-color" content="#3f6b5a" />
+    <meta property="og:title" content="Articlix — Gestion d'articles" />
+    <meta property="og:description" content="Application de gestion et de suivi d'articles." />
+    <meta property="og:type" content="website" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('articlix-theme');
+          if (t === 'articlix-dark') document.documentElement.dataset.theme = 'articlix-dark';
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="">
+  <body>
     <div id="portal"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

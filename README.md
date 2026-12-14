@@ -1,16 +1,30 @@
-# React + Vite
+# Articlix
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application de gestion et de suivi d'articles : liste, recherche, filtres, édition.
 
-Currently, two official plugins are available:
+## Stack
+- React 19 + Vite
+- React Router 7
+- TanStack React Query 5
+- Tailwind CSS 4 + DaisyUI 5
+- Axios, Framer Motion
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Installation
+```bash
+npm install
+npm run dev
 
-## React Compiler
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+MIT License
 
-## Expanding the ESLint configuration
+Copyright (c) 2026 MJoel-Neel
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or

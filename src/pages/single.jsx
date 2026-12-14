@@ -1,159 +1,139 @@
-import { useParams, useNavigate } from "react-router-dom"
-import { useGetSingleArticles, useGetAllArticles } from '../hooks/useGetArticles'
+import { useEffect, useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { useGetSingleArticles } from '../hooks/useGetArticles'
 import { useUpdateArticle } from '../hooks/useUpdateArticle'
-import { useState, useEffect } from "react"
-import { MyPortal } from "../components/myportal"
-import { motion } from "framer-motion"
-import { updateArticle } from '../api/article'
-
+import { useToast } from '../context/ToastContext'
 
 export function Single() {
-    const id = (parseInt(useParams().id || '0', 10))
-    const { data, error: queryError, isFetching, isError: isQueryError, isLoading } = useGetSingleArticles(id)
-    const [article, setArticle] = useState({
-        id: 0,
-        status: null,
-        body: 'content',
-        title: 'title'
-    })
+  const id = parseInt(useParams().id || '0', 10)
+  const navigate = useNavigate()
+  const { showToast } = useToast()
 
-    const navigate = useNavigate()
+  const { data, error: queryError, isFetching, isError: isQueryError, isLoading } =
+    useGetSingleArticles(id)
 
-    useEffect(() => {
-        if (data) {
-            setArticle(data)
-        }
-    }, [id, data])
+  const [article, setArticle] = useState(null)
+  const { mutate, isPending, isError: isMutateError, error: mutateError } = useUpdateArticle()
 
+  // Initialise uniquement quand l'id change (évite d'écraser une édition en cours)
+  useEffect(() => {
+    setArticle(null)
+  }, [id])
 
-    const { mutate, mutateAsync, isPending, data: mutateData, isError: isMutateError, error: mutateError, isSuccess } = useUpdateArticle()
+  useEffect(() => {
+    if (data && article === null) setArticle(data)
+  }, [data, article])
 
+  if (isLoading || isFetching) {
+    return (
+      <div className="text-center py-6">
+        <span className="loading loading-spinner text-primary" /> Chargement de l'article…
+      </div>
+    )
+  }
 
-    const handleTitle = (value) => {
-        setArticle(article => ({ ...article, title: value }))
-    }
-    const handleBody = (value) => {
-        setArticle(article => ({ ...article, body: value }))
-    }
-    const handleStatus = (status) => {
-        setArticle(article => ({ ...article, status: status }))
-    }
+  if (isQueryError || isMutateError) {
+    const error = mutateError || queryError
+    return (
+      <div className="alert alert-error text-center">
+        <span>Nous avons rencontré une erreur.</span>
+        <span className="text-sm opacity-80">
+          {error?.message || error?.response?.data?.message || 'Erreur inconnue'}
+        </span>
+      </div>
+    )
+  }
 
-    const updateMutation = useUpdateArticle()
-    const handleSave = () => {
-        mutate({ id: id, payload: {...article, date: new Date().toISOString()} },
-            {
-                onSuccess: async () => {
-                    await new Promise((resolve) => setTimeout(resolve, 1000))
-                    navigate('/articles')
-                }
-            }
-        )
+  if (!data || !article) {
+    return (
+      <div className="alert alert-warning text-center">
+        Aucun article trouvé pour cet identifiant.
+      </div>
+    )
+  }
 
-    }
+  const handleTitle = (value) => setArticle((a) => ({ ...a, title: value }))
+  const handleBody = (value) => setArticle((a) => ({ ...a, body: value }))
+  const handleStatus = (status) => setArticle((a) => ({ ...a, status }))
 
+  const handleSave = () => {
+    mutate(
+      { id, payload: { ...article, date: new Date().toISOString() } },
+      {
+        onSuccess: () => {
+          showToast('Article enregistré avec succès.', 'success')
+          setTimeout(() => navigate('/articles'), 600)
+        },
+        onError: () => showToast("Échec de l'enregistrement.", 'error'),
+      }
+    )
+  }
 
-    if (!data) {
-        return <MyPortal>
-            <motion.p
-                className="alert alert-outline alert-error top-15 bg-error/30 py-5 text-sm absolute w-full"
-                style={{ left: "50%", transform: "translateX(-50%)" }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4 }}
-            >
-                Aucun Article trouvé ⛔
-            </motion.p>
+  return (
+    <div>
+      <p className="py-3 font-bold pl-3 bg-base-200 rounded-box w-full text-base-content">
+        <span className="mr-3 opacity-50">#ID :</span> {article.id}
+      </p>
 
-        </MyPortal>
-    }
-
-    if (isLoading || isFetching) {
-        return <div className="text-center">
-            <span className="mr-4 loading loading-bars text-info"></span>
-            chargement de l'articles...
-        </div>
-    }
-
-    if (isQueryError || isMutateError) {
-        const error = mutateError || queryError
-        return <div className="alert alert-error alert-outline text-center">
-            <span className="">Nous avons rencontré une erreur</span>
-            <br />
-            <span className="">{
-                error?.message || error?.response?.data || error?.response?.data?.message || "Erreur inconnue"
-            }</span>
-        </div>
-    }
-
-    return <div>
-        {isSuccess && <MyPortal>
-            <motion.p
-                className="alert alert-outline alert-success top-15 bg-primary/30 py-5 text-sm absolute w-9/10"
-                style={{ left: "50%", transform: "translateX(-50%)" }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4 }}
-            >
-                L'article a été enregistrer avec succès ✅
-            </motion.p>
-
-        </MyPortal>}
-
-
-
-        <p className="py-3 font-bold pl-3 bg-neutral w-full text-neutral-content">
-            <span className="mr-3 text-neutral-content/30">#ID : </span> {article.id}  </p>
-
-        <div className="grid gap-4 grid-cols-1 my-3 md:grid-cols-2">
-            <div className="md:grid mb-3">
-                <label htmlFor="title"
-                    className="font-bold my-3 inline-block"> Title  </label>
-                <input type="text" value={article.title} id="title"
-                    className="input  input-bordered pl-4 font-medium md:w-full"
-                    onChange={(e) => handleTitle(e.target.value)} />
-            </div>
-
-            <div>
-                <label
-                    className="font-bold my-3 inline-block mr-3 md:block"> Status :   </label>
-                <label htmlFor="publie">Publié
-                    <input type="radio" name="status"
-                        checked={article.status === 'publié' ? true : false}
-                        className="ml-2 radio radio-success" id="publie"
-                        onChange={() => handleStatus('publié')} />
-                </label>
-                <label htmlFor="retire" className="ml-3">retiré
-                    <input type="radio" name="status"
-                        checked={article.status === 'retiré' ? true : false}
-                        className="ml-2 radio radio-warning" id="retire"
-                        onChange={() => handleStatus('retiré')} />
-                </label>
-
-            </div>
+      <div className="grid gap-4 grid-cols-1 my-4 md:grid-cols-2">
+        <div>
+          <label htmlFor="title" className="font-bold my-3 inline-block">Titre</label>
+          <input
+            type="text"
+            id="title"
+            value={article.title}
+            className="input input-bordered pl-4 font-medium w-full"
+            onChange={(e) => handleTitle(e.target.value)}
+          />
         </div>
 
-        <div className="md:grid">
-            <label htmlFor="body"
-                className="font-bold my-3 inline-block"> Body  </label>
-            <textarea id="body" className="textarea md:w-full min-h-40 py-3 pl-4 font-medium"
-                value={article.body}
-                onChange={(e) => handleBody(e.target.value)} />
+        <div>
+          <span className="font-bold my-3 inline-block mr-3 md:block">Statut :</span>
+          <label htmlFor="publie" className="mr-3">
+            Publié
+            <input
+              type="radio"
+              name="status"
+              className="ml-2 radio radio-success"
+              id="publie"
+              checked={article.status === 'publié'}
+              onChange={() => handleStatus('publié')}
+            />
+          </label>
+          <label htmlFor="retire">
+            Retiré
+            <input
+              type="radio"
+              name="status"
+              className="ml-2 radio radio-warning"
+              id="retire"
+              checked={article.status === 'retiré'}
+              onChange={() => handleStatus('retiré')}
+            />
+          </label>
         </div>
+      </div>
 
-        <div className="my-10" >
-            {isPending === true ?
-                <button className="btn btn-base-300 btn-outline skeleton" disabled>
-                    <span className="loading loading-spinnal"></span> Enregitrement...
-                </button>
-                :
-                <button className="btn btn-primary btn-outline"
-                    onClick={handleSave}>
-                    Enregistrer
-                </button>
-            }
-        </div>
-    </div >
+      <div>
+        <label htmlFor="body" className="font-bold my-3 inline-block">Contenu</label>
+        <textarea
+          id="body"
+          className="textarea textarea-bordered md:w-full min-h-40 py-3 pl-4 font-medium"
+          value={article.body}
+          onChange={(e) => handleBody(e.target.value)}
+        />
+      </div>
 
+      <div className="my-10">
+        <button
+          className="btn btn-primary"
+          onClick={handleSave}
+          disabled={isPending}
+        >
+          {isPending ? <span className="loading loading-spinner" /> : null}
+          {isPending ? 'Enregistrement…' : 'Enregistrer'}
+        </button>
+      </div>
+    </div>
+  )
 }
-

@@ -1,59 +1,46 @@
-// npm install @tanstack/react-query
-/*
-React Query simplifie les appels API.
-
-- useQuery : récupérer des données (GET) avec cache automatique.
-- useMutation : modifier des données (POST/PUT/DELETE).
-- Gère loading, error et data sans useEffect + useState.
-- Le cache peut être rafraîchi avec :
-  queryClient.invalidateQueries(['users']);
-Idéal pour gérer les données venant du serveur.
-*/
-
-import {
-  BrowserRouter, Routes, Route,
-  NavLink, Navigate, replace,
-  Outlet
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, NavLink, Outlet } from 'react-router-dom'
 import './App.css'
 import { Single } from './pages/single'
 import { Articles } from './pages/articles'
+import { NotFound } from './pages/NotFound'
+import { ThemeToggle } from './components/ThemeToggle'
 
 function App() {
-
-  return <BrowserRouter>
-    <Routes>
-      <Route path="/" element={<Header />}>
-      <Route path="" element={<Articles />} />
-        <Route path="articles" element={<Articles />} />
-        <Route path="articles/:id" element={<Single />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  </BrowserRouter>
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Articles />} />
+          <Route path="articles" element={<Articles />} />
+          <Route path="articles/:id" element={<Single />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  )
 }
 
-function Header() {
-  return <div className="w-full">
-    <header className="w-full">
-      <nav className="bg-base-content text-base-200 p-3">
-        <NavLink
-          className="font-bold text-lg"
-          to="/">Articles</NavLink>
-      </nav>
-    </header>
+function Layout() {
+  return (
+    <div className="w-full min-h-screen flex flex-col">
+      <header className="w-full">
+        <nav className="bg-base-200 text-base-content px-4 py-3 flex items-center justify-between border-b border-base-300">
+          <NavLink className="font-bold text-lg" to="/">Articlix</NavLink>
+          <ThemeToggle />
+        </nav>
+      </header>
 
-    <div className="mt-10 mb-20 min-h-50 h-fit
-    text-base-content bordered p-5 md:w-3/5 m-auto">
-      <Outlet />
+      <main className="flex-1 w-full px-4 py-6">
+        <div className="mx-auto w-full md:w-4/5 max-w-5xl">
+          <Outlet />
+        </div>
+      </main>
+
+      <footer className="bg-base-200 text-base-content/70 px-4 py-3 text-sm text-center border-t border-base-300">
+        Articlix &copy; {new Date().getFullYear()}
+      </footer>
     </div>
-
-    <footer className="bg-base-content text-base-200 p-3 w-full
-    fixed bottom-0 left-0">I'am the foot of the page</footer>
-
-  </div>
-
+  )
 }
-
 
 export default App

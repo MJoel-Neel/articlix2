@@ -1,4 +1,66 @@
 @import 'tailwindcss';
 @plugin 'daisyui' {
-  themes : dark --preferdark, light --default, forest, halloween;
+  themes: false;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'articlix';
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f8f7;
+  --color-base-300: #e6ebe8;
+  --color-base-content: #1f2328;
+  --color-primary: #3f6b5a;
+  --color-primary-content: #ffffff;
+  --color-secondary: #5b7c8d;
+  --color-secondary-content: #ffffff;
+  --color-accent: #7a9b8a;
+  --color-accent-content: #ffffff;
+  --color-neutral: #2b2f33;
+  --color-neutral-content: #f2f4f3;
+  --color-info: #4a7fa5;
+  --color-info-content: #ffffff;
+  --color-success: #3a7d5c;
+  --color-success-content: #ffffff;
+  --color-warning: #b58a3c;
+  --color-warning-content: #ffffff;
+  --color-error: #b04a4a;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'articlix-dark';
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #16191b;
+  --color-base-200: #1d2124;
+  --color-base-300: #2a2f33;
+  --color-base-content: #e8ecea;
+  --color-primary: #6fa58c;
+  --color-primary-content: #0f1412;
+  --color-secondary: #7f9fae;
+  --color-secondary-content: #0f1412;
+  --color-accent: #8fb8a4;
+  --color-accent-content: #0f1412;
+  --color-neutral: #e8ecea;
+  --color-neutral-content: #16191b;
+  --color-info: #7fb0d0;
+  --color-info-content: #0f1412;
+  --color-success: #6fb68c;
+  --color-success-content: #0f1412;
+  --color-warning: #d0a85a;
+  --color-warning-content: #0f1412;
+  --color-error: #d07a7a;
+  --color-error-content: #0f1412;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
 }
